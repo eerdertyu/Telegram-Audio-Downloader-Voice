@@ -14,4 +14,5 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
       - run: python -m py_compile main.py audio_downloader.py
-      - run: ffmpeg -version
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: ffmpeg -f lavfi -i sine=frequency=440:duration=1 -f lavfi -i sine=frequency=660:duration=1 -filter_complex "[0:a][1:a]acrossfade=d=0.5:c1=tri:c2=tri[out]" -map "[out]" -f null -
