@@ -33,7 +33,6 @@ def main_menu() -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         keyboard=[
             [KeyboardButton(text="🎧 Голосовые / MP3")],
-            [KeyboardButton(text="♻️ Refill")],
         ],
         resize_keyboard=True,
     )
@@ -49,7 +48,8 @@ async def start(message: Message, state: FSMContext) -> None:
         "затем соберу общий файл с плавным наложением записей "
         "и пришлю ZIP-архив.\n\n"
         "<b>Команды:</b>\n"
-        "/name название — задать имя файлов\n"
+        "/name название — задать имя файлов (например, /name Кефир)\n"
+        "Пример: Кефир 1.mp3, Кефир 2.mp3 и далее; общий файл — Кефир итог.mp3.\n"
         "/name — сбросить имя\n"
         "/done — завершить партию сейчас\n"
         "/cancel — отменить текущую партию\n"
