@@ -1,5 +1,4 @@
 import asyncio
-import html
 import os
 
 from aiogram import Bot, Dispatcher, F
@@ -10,7 +9,6 @@ from aiogram.types import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     KeyboardButton,
-    LinkPreviewOptions,
     Message,
     ReplyKeyboardMarkup,
 )
@@ -23,8 +21,6 @@ if not BOT_TOKEN:
 
 bot = Bot(BOT_TOKEN, default=DefaultBotProperties(parse_mode="HTML"))
 dp = Dispatcher()
-NO_PREVIEW = LinkPreviewOptions(is_disabled=True)
-
 
 def main_menu() -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
@@ -67,7 +63,6 @@ async def start(message: Message) -> None:
 
 @dp.message(F.text == "🎧 Голосовые / MP3")
 async def audio_menu(message: Message) -> None:
-    await state.clear()
     await message.answer(
         "🎧 <b>Режим обработки голосовых</b>\\n\\n"
         "Просто отправляй голосовые одно за другим. "
