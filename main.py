@@ -64,7 +64,7 @@ async def start(message: Message) -> None:
 @dp.message(F.text == "🎧 Голосовые / MP3")
 async def audio_menu(message: Message) -> None:
     await message.answer(
-        "🎧 <b>Режим обработки голосовых</b>\\n\\n"
+        "🎧 <b>Режим обработки голосовых</b>\n\n"
         "Просто отправляй голосовые одно за другим. "
         "Когда закончишь, подожди автоматическую обработку "
         "или отправь /done.",
