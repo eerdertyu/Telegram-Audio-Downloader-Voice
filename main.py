@@ -5,8 +5,6 @@ import os
 from aiogram import Bot, Dispatcher, F
 from aiogram.client.default import DefaultBotProperties
 from aiogram.filters import Command
-from aiogram.fsm.context import FSMContext
-from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import (
     BotCommand,
     InlineKeyboardButton,
@@ -26,10 +24,6 @@ if not BOT_TOKEN:
 bot = Bot(BOT_TOKEN, default=DefaultBotProperties(parse_mode="HTML"))
 dp = Dispatcher()
 NO_PREVIEW = LinkPreviewOptions(is_disabled=True)
-
-
-class RefillState(StatesGroup):
-    waiting_post = State()
 
 
 def main_menu() -> ReplyKeyboardMarkup:
@@ -53,8 +47,7 @@ def support_link() -> InlineKeyboardMarkup:
 
 
 @dp.message(Command("start"))
-async def start(message: Message, state: FSMContext) -> None:
-    await state.clear()
+async def start(message: Message) -> None:
     await message.answer(
         "👋 <b>Привет! Я аудиобот.</b>\n\n"
         "Отправляй мне голосовые сообщения подряд. "
@@ -68,13 +61,12 @@ async def start(message: Message, state: FSMContext) -> None:
         "/done — завершить партию сейчас\n"
         "/cancel — отменить текущую партию\n"
         "/audiohelp или /help — подробная справка и все команды\n"
-        "/refil — режим Refill",
         reply_markup=main_menu(),
     )
 
 
 @dp.message(F.text == "🎧 Голосовые / MP3")
-async def audio_menu(message: Message, state: FSMContext) -> None:
+async def audio_menu(message: Message) -> None:
     await state.clear()
     await message.answer(
         "🎧 <b>Режим обработки голосовых</b>\\n\\n"
@@ -93,66 +85,6 @@ async def support_menu(message: Message) -> None:
     )
 
 
-async def begin_refill(message: Message, state: FSMContext) -> None:
-    await state.clear()
-    await state.set_state(RefillState.waiting_post)
-    await message.answer(
-        "Отправь сообщение или медиафайл для обработки. "
-        "Для выхода отправь /start."
-    )
-
-
-@dp.message(Command("refil"))
-async def refill_command(message: Message, state: FSMContext) -> None:
-    await begin_refill(message, state)
-
-
-@dp.message(F.text == "♻️ Refill")
-async def refill_button(message: Message, state: FSMContext) -> None:
-    await begin_refill(message, state)
-
-
-@dp.message(RefillState.waiting_post)
-async def refill_post(message: Message, state: FSMContext) -> None:
-    footer = '<a href="https://t.me/wzhgame"><b>WZH | Игровые новости</b></a>'
-    try:
-        if message.text:
-            body = message.html_text or html.escape(message.text)
-            await message.bot.send_message(
-                chat_id=message.chat.id,
-                text=f"{body}\n\n{footer}",
-                link_preview_options=NO_PREVIEW,
-            )
-        elif message.caption is not None and (
-            message.photo or message.video or message.document
-            or message.audio or message.animation
-        ):
-            caption = f"{html.escape(message.caption)}\n\n{footer}"
-            if len(caption) <= 1024:
-                await message.copy_to(
-                    chat_id=message.chat.id,
-                    caption=caption,
-                    parse_mode="HTML",
-                )
-            else:
-                await message.copy_to(chat_id=message.chat.id)
-                await message.bot.send_message(message.chat.id, footer)
-        elif message.photo or message.video or message.document or message.audio or message.animation:
-            await message.copy_to(
-                chat_id=message.chat.id,
-                caption=footer,
-                parse_mode="HTML",
-            )
-        else:
-            await message.copy_to(chat_id=message.chat.id)
-            await message.bot.send_message(message.chat.id, footer)
-        await state.clear()
-    except Exception as exc:
-        await message.answer(
-            f"Не удалось обработать сообщение: {html.escape(str(exc)[:300])}"
-        )
-
-
 async def main() -> None:
     dp.include_router(audio_router)
     await bot.set_my_commands([
@@ -162,7 +94,6 @@ async def main() -> None:
         BotCommand(command="cancel", description="Отменить текущую партию"),
         BotCommand(command="audiohelp", description="Справка по аудиоботу"),
         BotCommand(command="help", description="Показать все команды"),
-        BotCommand(command="refil", description="Режим Refill"),
     ])
     await dp.start_polling(bot)
 
