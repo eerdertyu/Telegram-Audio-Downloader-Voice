@@ -56,7 +56,7 @@ async def start(message: Message) -> None:
         "/name — сбросить имя\n"
         "/done — завершить партию сейчас\n"
         "/cancel — отменить текущую партию\n"
-        "/audiohelp или /help — подробная справка и все команды\n"
+        "/audiohelp или /help — подробная справка и все команды\n",
         reply_markup=main_menu(),
     )
 
