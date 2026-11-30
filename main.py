@@ -8,10 +8,11 @@ from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import (
-    KeyboardButton,
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
     LinkPreviewOptions,
     Message,
-    ReplyKeyboardMarkup,
 )
 
 from audio_downloader import router as audio_router
@@ -29,12 +30,14 @@ class RefillState(StatesGroup):
     waiting_post = State()
 
 
-def main_menu() -> ReplyKeyboardMarkup:
-    return ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text="🎧 Голосовые / MP3")],
+def main_menu() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text="🎧 Голосовые / MP3", callback_data="audio_mode"),
+                InlineKeyboardButton(text="⚙️ Тех. Поддержка", url="https://t.me/Razrabik217"),
+            ],
         ],
-        resize_keyboard=True,
     )
 
 
@@ -58,15 +61,29 @@ async def start(message: Message, state: FSMContext) -> None:
     )
 
 
-@dp.message(F.text == "🎧 Голосовые / MP3")
-async def audio_menu(message: Message, state: FSMContext) -> None:
+@dp.callback_query(F.data == "audio_mode")
+async def audio_menu(callback: CallbackQuery, state: FSMContext) -> None:
     await state.clear()
-    await message.answer(
+    await callback.answer()
+    if callback.message is None:
+        return
+    await callback.message.answer(
         "🎧 <b>Режим обработки голосовых</b>\n\n"
         "Просто отправляй голосовые одно за другим. "
         "Когда закончишь, подожди автоматическую обработку "
         "или отправь /done.",
         reply_markup=main_menu(),
+    )
+
+
+@dp.message(F.text == "🎧 Голосовые / MP3")
+async def legacy_audio_menu(message: Message, state: FSMContext) -> None:
+    await state.clear()
+    await message.answer(
+        "🎧 <b>Режим обработки голосовых</b>\\n\\n"
+        "Просто отправляй голосовые одно за другим. "
+        "Когда закончишь, подожди автоматическую обработку "
+        "или отправь /done."
     )
 
 
