@@ -8,11 +8,13 @@ from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import (
-    CallbackQuery,
+    BotCommand,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
+    KeyboardButton,
     LinkPreviewOptions,
     Message,
+    ReplyKeyboardMarkup,
 )
 
 from audio_downloader import router as audio_router
@@ -30,15 +32,24 @@ class RefillState(StatesGroup):
     waiting_post = State()
 
 
-def main_menu() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(text="🎧 Голосовые / MP3", callback_data="audio_mode"),
-                InlineKeyboardButton(text="⚙️ Тех. Поддержка", url="https://t.me/Razrabik217"),
-            ],
-        ],
+def main_menu() -> ReplyKeyboardMarkup:
+    return ReplyKeyboardMarkup(
+        keyboard=[[
+            KeyboardButton(text="🎧 Голосовые / MP3"),
+            KeyboardButton(text="⚙️ Тех. Поддержка"),
+        ]],
+        resize_keyboard=True,
+        is_persistent=True,
     )
+
+
+def support_link() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(
+            text="Открыть техподдержку",
+            url="https://t.me/Razrabik217",
+        )
+    ]])
 
 
 @dp.message(Command("start"))
@@ -56,7 +67,10 @@ async def start(message: Message, state: FSMContext) -> None:
         "/name — сбросить имя\n"
         "/done — завершить партию сейчас\n"
         "/cancel — отменить текущую партию\n"
-        "/audiohelp — подробная справка",
+        "/done — завершить партию сейчас\\n"
+        "/cancel — отменить текущую партию\\n"
+        "/audiohelp или /help — подробная справка и все команды\\n"
+        "/refil — режим Refill",
         reply_markup=main_menu(),
     )
 
@@ -149,6 +163,15 @@ async def refill_post(message: Message, state: FSMContext) -> None:
 
 async def main() -> None:
     dp.include_router(audio_router)
+    await bot.set_my_commands([
+        BotCommand(command="start", description="Запустить бота и открыть меню"),
+        BotCommand(command="name", description="Задать или сбросить имя MP3"),
+        BotCommand(command="done", description="Завершить и обработать партию"),
+        BotCommand(command="cancel", description="Отменить текущую партию"),
+        BotCommand(command="audiohelp", description="Справка по аудиоботу"),
+        BotCommand(command="help", description="Показать все команды"),
+        BotCommand(command="refil", description="Режим Refill"),
+    ])
     await dp.start_polling(bot)
 
 
