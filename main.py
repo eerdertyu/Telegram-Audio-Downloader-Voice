@@ -67,22 +67,17 @@ async def start(message: Message, state: FSMContext) -> None:
         "/name — сбросить имя\n"
         "/done — завершить партию сейчас\n"
         "/cancel — отменить текущую партию\n"
-        "/done — завершить партию сейчас\\n"
-        "/cancel — отменить текущую партию\\n"
-        "/audiohelp или /help — подробная справка и все команды\\n"
+        "/audiohelp или /help — подробная справка и все команды\n"
         "/refil — режим Refill",
         reply_markup=main_menu(),
     )
 
 
-@dp.callback_query(F.data == "audio_mode")
-async def audio_menu(callback: CallbackQuery, state: FSMContext) -> None:
+@dp.message(F.text == "🎧 Голосовые / MP3")
+async def audio_menu(message: Message, state: FSMContext) -> None:
     await state.clear()
-    await callback.answer()
-    if callback.message is None:
-        return
-    await callback.message.answer(
-        "🎧 <b>Режим обработки голосовых</b>\n\n"
+    await message.answer(
+        "🎧 <b>Режим обработки голосовых</b>\\n\\n"
         "Просто отправляй голосовые одно за другим. "
         "Когда закончишь, подожди автоматическую обработку "
         "или отправь /done.",
@@ -90,14 +85,11 @@ async def audio_menu(callback: CallbackQuery, state: FSMContext) -> None:
     )
 
 
-@dp.message(F.text == "🎧 Голосовые / MP3")
-async def legacy_audio_menu(message: Message, state: FSMContext) -> None:
-    await state.clear()
+@dp.message(F.text == "⚙️ Тех. Поддержка")
+async def support_menu(message: Message) -> None:
     await message.answer(
-        "🎧 <b>Режим обработки голосовых</b>\\n\\n"
-        "Просто отправляй голосовые одно за другим. "
-        "Когда закончишь, подожди автоматическую обработку "
-        "или отправь /done."
+        "Нажми кнопку ниже, чтобы открыть Telegram техподдержки:",
+        reply_markup=support_link(),
     )
 
 
