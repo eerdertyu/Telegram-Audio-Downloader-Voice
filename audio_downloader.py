@@ -49,7 +49,8 @@ async def download_voice(bot, file_id: str) -> bytes:
 @router.message(Command("name"))
 async def set_name(message: Message) -> None:
     batch = get_batch(message.chat.id)
-    raw = (message.text or "").partition(" ")[2].strip()
+    parts = (message.text or "").split(maxsplit=1)
+    raw = parts[1].strip() if len(parts) > 1 else ""
     async with batch.lock:
         batch.name = safe_filename(raw) if raw else ""
         current_name = batch.name
