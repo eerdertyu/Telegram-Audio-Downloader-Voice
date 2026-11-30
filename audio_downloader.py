@@ -16,7 +16,7 @@ router = Router(name="audio-downloader")
 log = logging.getLogger("audio-downloader")
 IDLE_SECONDS = max(1, int(os.getenv("BATCH_IDLE_SECONDS", "8")))
 MAX_VOICE_BYTES = 20 * 1024 * 1024
-CROSSFADE_SECONDS = 0.5
+CROSSFADE_SECONDS = 0.7
 
 
 @dataclass
@@ -53,10 +53,18 @@ async def set_name(message: Message) -> None:
     async with batch.lock:
         batch.name = safe_filename(raw) if raw else ""
         current_name = batch.name
-    await message.answer(
-        f"Название установлено: «{current_name}»." if current_name
-        else "Название сброшено. Итоговый файл будет называться итог.mp3."
-    )
+    if current_name:
+        await message.answer(
+            f"Название установлено: «{current_name}».\n"
+            f"Отдельные файлы: {current_name} 1.mp3, {current_name} 2.mp3, "
+            f"{current_name} 3.mp3 и так далее.\n"
+            f"Общий файл: {current_name} итог.mp3."
+        )
+    else:
+        await message.answer(
+            "Название сброшено. Файлы будут называться 1.mp3, 2.mp3 и далее, "
+            "общий файл — итог.mp3."
+        )
 
 
 @router.message(Command("done"))
@@ -87,12 +95,13 @@ async def cancel(message: Message) -> None:
 async def audio_help(message: Message) -> None:
     await message.answer(
         "🎧 <b>Обработка голосовых в MP3</b>\n"
-        "/name название — задать имя файлов\n"
+        "/name название — задать имя файлов. Например: /name Кефир\n"
+        "Отдельные файлы: «Кефир 1.mp3», «Кефир 2.mp3» и далее; общий: «Кефир итог.mp3».\n"
         "/name — сбросить имя\n"
         "/done — обработать партию сейчас\n"
         "/cancel — отменить партию\n"
         f"Отправляй голосовые подряд: через {IDLE_SECONDS} сек. паузы "
-        "начнётся обработка. Записи объединяются с перекрытием 0,5 секунды."
+        "начнётся обработка. Записи объединяются с перекрытием 0,7 секунды."
     )
 
 
